@@ -15,7 +15,7 @@
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
@@ -49,6 +49,50 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// ---- hand-in receipt: my own preflight, written beside the dossier ----
+// The dossier is what the judge reads. This receipt is what I check first: the game's file count
+// and bytes, the four screenshot slots in order, and the table counts the game promises at boot.
+
+const SLOT_NAMES = ['1-live-battle.jpg', '2-market.jpg', '3-journal.jpg', '4-victory.jpg'] as const;
+
+/** Files and bytes under `dir`, the same way the dossier caps count them: regular files only. */
+function dirStats(dir: string): { files: number; bytes: number } {
+  let files = 0;
+  let bytes = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const inner = dirStats(path);
+      files += inner.files;
+      bytes += inner.bytes;
+    } else if (entry.isFile()) {
+      files += 1;
+      bytes += lstatSync(path).size;
+    }
+  }
+  return { files, bytes };
+}
+
+if (process.exitCode !== 1) {
+  const data = await import(pathToFileURL(join(out, 'game', 'src', 'data', 'index.js')).href);
+  const tables = data.validateData();
+  const shots = readdirSync(join(out, 'screenshots'))
+    .filter((name) => !name.startsWith('.'))
+    .sort();
+  const missing = SLOT_NAMES.filter((name) => !shots.includes(name));
+  const receipt = {
+    title: 'REEFCAST (working title)',
+    game: dirStats(join(out, 'game')),
+    screenshots: { count: shots.length, slots: shots, missing },
+    tables,
+  };
+  writeFileSync(join(out, 'receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`);
+  if (missing.length > 0) {
+    console.error(`main.ts: screenshot slots missing: ${missing.join(', ')}`);
+    process.exitCode = 1;
+  }
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
