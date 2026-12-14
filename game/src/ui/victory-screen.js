@@ -16,13 +16,14 @@ export function createVictoryScreen(game) {
   const line = el('p', 'victory-line');
   const stats = el('div', 'victory-stats');
   const book = el('div', 'victory-book');
+  const ledgerBox = el('div', 'victory-ledger');
   const buttons = el('div', 'victory-buttons');
   const keep = el('button', 'btn primary', 'Keep fishing');
   keep.addEventListener('click', () => game.setScreen('battle'));
   const journal = el('button', 'btn', 'Open journal');
   journal.addEventListener('click', () => game.setScreen('journal'));
   buttons.append(keep, journal);
-  panel.append(kicker, title, line, stats, book, buttons);
+  panel.append(kicker, title, line, stats, ledgerBox, book, buttons);
   node.append(panel);
 
   function refresh() {
@@ -43,6 +44,22 @@ export function createVictoryScreen(game) {
       chip.append(el('strong', '', value), el('span', '', label));
       stats.append(chip);
     }
+    clear(ledgerBox);
+    const table = el('div', 'ledger');
+    const headRow = el('div', 'ledger-row head');
+    headRow.append(el('span', '', '#'), el('span', '', 'Entry'), el('span', 'num', 'Δ'), el('span', 'num', 'Balance'));
+    table.append(headRow);
+    for (const entry of state.ledger.entries.slice(-6).reverse()) {
+      const rowItem = el('div', `ledger-row ${entry.kind}`);
+      rowItem.append(
+        el('span', 'seq', String(entry.seq)),
+        el('span', 'entry-label', entry.label),
+        el('span', `num ${entry.deltaCents < 0 ? 'neg' : ''}`, formatCents(entry.deltaCents)),
+        el('span', 'num', formatCents(entry.balanceCents)),
+      );
+      table.append(rowItem);
+    }
+    ledgerBox.append(table, el('div', check.ok ? 'ledger-close ok' : 'ledger-close bad', check.ok ? `Every entry chains · ${formatCents(state.ledger.balanceCents)} is the exact sum` : `Broken: ${check.problem}`));
     clear(book);
     book.append(
       el('span', check.ok ? 'ok' : 'bad', check.ok ? `Ledger exact: ${state.ledger.entries.length} entries, ${formatCents(state.ledger.balanceCents)} closes` : `Ledger broken: ${check.problem}`),

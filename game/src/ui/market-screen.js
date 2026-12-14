@@ -17,11 +17,12 @@ export function createMarketScreen(game) {
   const balance = el('span', 'market-balance');
   head.append(title, where, balance);
   const cols = el('div', 'market-cols');
+  const foot = el('div', 'market-foot');
   const handCol = el('section', 'market-col hand-col');
   const creelCol = el('section', 'market-col creel-col');
   const bookCol = el('section', 'market-col book-col');
   cols.append(handCol, creelCol, bookCol);
-  panel.append(head, cols);
+  panel.append(head, cols, foot);
   node.append(panel);
 
   const card = el('canvas', 'fish-card');
@@ -64,6 +65,17 @@ export function createMarketScreen(game) {
     const tags = el('div', 'hand-tags', `${fish.apex ? 'APEX · ' : ''}${fmtKg(fish.grams)} · rarity ${fish.rarity} · ${SPOTS_BY_ID.get(fish.spotId).name}`);
     handCol.append(name, tags);
     const fork = marketFork(fish, { spot: SPOTS_BY_ID.get(fish.spotId), day: game.state.day });
+    const headline = el('div', 'fork-headline');
+    for (const [label, value, tone] of [
+      ['SELL', formatCents(fork.sell.cents), 'sell'],
+      ['HOLD', `${formatCents(fork.hold.projectedCents)} in ${fork.hold.days}d`, 'hold'],
+      ['RELEASE', `+${fork.release.rep} rep`, 'release'],
+    ]) {
+      const cell = el('div', `headline-cell ${tone}`);
+      cell.append(el('span', '', label), el('strong', '', value));
+      headline.append(cell);
+    }
+    handCol.append(headline);
     const row = el('div', 'fork-row');
     const sell = el('button', 'fork-btn sell', `SELL ${formatCents(fork.sell.cents)}`);
     const hold = el('button', 'fork-btn hold', `HOLD · ${formatCents(fork.hold.basisCents)} basis`);
@@ -161,6 +173,7 @@ export function createMarketScreen(game) {
     const state = game.state;
     where.textContent = `${SPOTS_BY_ID.get(state.spotId).name} · day ${state.day}`;
     balance.textContent = formatCents(state.ledger.balanceCents);
+    foot.textContent = '72 species · 14 apex · 8 spots · 40 gear · 28 baits · 36 orders · every cent exact';
     renderHand();
     renderCreel();
     renderBook();

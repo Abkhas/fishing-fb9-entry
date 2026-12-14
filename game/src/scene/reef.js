@@ -44,7 +44,7 @@ export function createReef(seed) {
     phase: between(rng, 0, Math.PI * 2),
     speed: between(rng, 0.4, 0.9),
   }));
-  const giant = { x: WIDTH * 0.68, y: HEIGHT * 0.34, scale: between(rng, 1.15, 1.45), phase: between(rng, 0, 6) };
+  const giant = { x: WIDTH * 0.68, y: HEIGHT * 0.27, scale: between(rng, 1.75, 2.1), phase: between(rng, 0, 6) };
   return { corals, kelp, bubbles, rays, school, giant };
 }
 
@@ -61,6 +61,14 @@ function drawWater(ctx, palette) {
   sun.addColorStop(0.35, `${palette.sky}66`);
   sun.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  // Dusk: a warm band rising from the sand while the top stays bright.
+  const dusk = ctx.createLinearGradient(0, HEIGHT * 0.4, 0, HEIGHT);
+  dusk.addColorStop(0, 'rgba(255, 150, 96, 0)');
+  dusk.addColorStop(0.65, 'rgba(255, 128, 100, 0.10)');
+  dusk.addColorStop(1, 'rgba(255, 92, 120, 0.18)');
+  ctx.fillStyle = dusk;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 }
 
@@ -86,6 +94,8 @@ function drawGiantFish(ctx, giant, t) {
   const y = giant.y + Math.cos(t * 0.07 + giant.phase) * 10;
   ctx.save();
   ctx.translate(x, y);
+  // A slow leap: the giant tilts up and settles, like it is rising off the reef.
+  ctx.rotate(Math.sin(t * 0.28 + giant.phase) * 0.14 - 0.08);
   ctx.scale(giant.scale, giant.scale);
   ctx.globalAlpha = 0.18;
   ctx.fillStyle = '#03222f';

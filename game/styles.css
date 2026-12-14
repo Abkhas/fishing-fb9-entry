@@ -373,6 +373,19 @@ body {
   overflow: hidden;
 }
 
+.market-foot {
+  border-top: 1px solid var(--line);
+  margin-top: 0.6em;
+  padding-top: 0.45em;
+  font-size: 0.62em;
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .market-col h3 {
   margin: 0.1em 0 0.5em;
   font-size: 0.85em;
@@ -400,6 +413,48 @@ body {
   opacity: 0.7;
   font-size: 0.8em;
   margin-bottom: 0.6em;
+}
+
+.fork-headline {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 0.9fr;
+  gap: 0.4em;
+  margin: 0.2em 0 0.55em;
+}
+
+.headline-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  padding: 0.4em 0.55em;
+  border-radius: 0.45em;
+  background: #04222b;
+  border: 1px solid #1d5157;
+}
+
+.headline-cell span {
+  font-size: 0.58em;
+  letter-spacing: 0.14em;
+  opacity: 0.65;
+}
+
+.headline-cell strong {
+  font-size: 0.98em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.headline-cell.sell strong {
+  color: var(--green);
+}
+
+.headline-cell.hold strong {
+  color: var(--gold);
+}
+
+.headline-cell.release strong {
+  color: #9dc7ff;
 }
 
 .fork-row {
@@ -722,6 +777,22 @@ body {
   opacity: 0.6;
   text-transform: uppercase;
   letter-spacing: 0.1em;
+}
+
+.victory-ledger {
+  margin: 0 auto 1em;
+  max-width: 34em;
+  text-align: left;
+  font-size: 0.78em;
+}
+
+.victory-ledger .ledger-close {
+  margin-top: 0.4em;
+  padding: 0.3em 0.6em;
+  border-radius: 0.4em;
+  background: var(--deep);
+  border: 1px solid #1d5157;
+  font-size: 0.78em;
 }
 
 .victory-book {
