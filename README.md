@@ -1,3 +1,7 @@
+[![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
+[![rank](https://make.fun/badge/best-fishing-game-20261213-1200/Abkhas/fishing-fb9-entry/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard)
+[![reward](https://make.fun/badge/best-fishing-game-20261213-1200/Abkhas/fishing-fb9-entry/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
+
 # REEFCAST
 
 *Working title. The concept and the name are not final.*
